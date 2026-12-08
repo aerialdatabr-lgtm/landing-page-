@@ -1,293 +1,301 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aerial Data BR — Inspeção Predial e Mapeamento Aéreo com Drone</title>
+<title>Aerial Data BR — Acompanhamento de Obras, Fachadas e Mapeamento com Drone</title>
+<meta name="description" content="Acompanhamento de obras com drone no Rio de Janeiro: voos periódicos, fotos, vídeo, time-lapse, comparativo entre datas, ortomosaico, modelo 3D e imagens para vistoria de fachadas e telhados. Drone cadastrado na ANAC e seguro RETA.">
+<meta name="theme-color" content="#0C1A2E">
+<link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{font-family:"Figtree";font-style:normal;font-weight:300 900;font-display:swap;src:url("assets/fonts/figtree-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:"Figtree";font-style:normal;font-weight:300 900;font-display:swap;src:url("assets/fonts/figtree-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:"Nunito";font-style:normal;font-weight:400 900;font-display:swap;src:url("assets/fonts/nunito-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;}
+  @font-face{font-family:"Nunito";font-style:normal;font-weight:400 900;font-display:swap;src:url("assets/fonts/nunito-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+
   :root{
+    --night:#0C1A2E;
     --navy:#142742;
-    --steel:#2d5a8e;
-    --light:#f4f7fb;
-    --red:#c0392b;
-    --green:#25d366;
-    --white:#ffffff;
-    --gray:#6b7c93;
-    --border:#e2e8f0;
+    --dusk:#1B3456;
+    --steel:#2D5A8E;
+    --sky:#7FA7D1;
+    --thread:#E8EEF6;
+    --morning:#F4F7FB;
+    --ink:#142742;
+    --ink-2:#3E5675;
+    --line-light:#CBD7E6;
+    --wa:#0E7A40;
+    --seam:1.5px dashed rgba(232,238,246,.5);
+    --round:"Nunito",ui-rounded,system-ui,sans-serif;
+    --sans:"Figtree",system-ui,sans-serif;
+    --ease:cubic-bezier(.16,1,.3,1);
   }
   *{margin:0;padding:0;box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    font-family:'Inter',sans-serif;
-    color:var(--navy);
-    background:var(--white);
-    line-height:1.6;
-    overflow-x:hidden;
-  }
-  a{text-decoration:none;color:inherit;}
-  img{max-width:100%;display:block;}
-  .container{max-width:1200px;margin:0 auto;padding:0 24px;}
-  /* HEADER */
-  header{
-    position:fixed;top:0;left:0;right:0;z-index:1000;
-    transition:background .3s ease,box-shadow .3s ease,padding .3s ease;
-    padding:18px 0;
-  }
-  header.scrolled{
-    background:var(--white);
-    box-shadow:0 2px 20px rgba(10,22,40,.08);
-    padding:12px 0;
-  }
-  .header-inner{display:flex;align-items:center;justify-content:space-between;}
-  .nav-center{display:flex;gap:36px;}
-  .nav-center a{
-    font-size:15px;font-weight:500;position:relative;transition:color .3s;
-    color:var(--white);
-  }
-  header.scrolled .nav-center a{color:var(--navy);}
-  .nav-center a::after{
-    content:'';position:absolute;left:0;bottom:-6px;width:0;height:2px;
-    background:var(--green);transition:width .3s;
-  }
-  .nav-center a:hover::after{width:100%;}
-  .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;}
-  .hamburger span{width:26px;height:3px;background:var(--white);transition:.3s;border-radius:2px;}
-  header.scrolled .hamburger span{background:var(--navy);}
-  .mobile-menu{
-    position:fixed;top:0;right:-100%;width:80%;max-width:320px;height:100vh;
-    background:var(--navy);padding:80px 30px 30px;transition:right .3s;z-index:999;
-    display:flex;flex-direction:column;gap:20px;
-  }
-  .mobile-menu.open{right:0;}
-  .mobile-menu a{color:var(--white);font-size:18px;font-weight:500;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);}
-  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:998;}
-  .overlay.show{display:block;}
+  html{scroll-behavior:smooth;scroll-padding-top:84px;}
+  body{font-family:var(--sans);font-size:17px;line-height:1.6;color:var(--thread);background:var(--night);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+  ::selection{background:var(--sky);color:var(--night);}
+  html{scrollbar-color:var(--steel) var(--night);accent-color:var(--steel);caret-color:var(--steel);}
+  ::-webkit-scrollbar{width:12px;}
+  ::-webkit-scrollbar-track{background:var(--night);}
+  ::-webkit-scrollbar-thumb{background:var(--steel);border-radius:999px;border:3px solid var(--night);}
+  a{color:inherit;}
+  img{display:block;max-width:100%;}
+  :focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:6px;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 28px;}
+  .tag{font-family:var(--round);font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;}
+  h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;}
+  h2{font-size:clamp(30px,4.2vw,50px);margin-bottom:18px;}
+  p{text-wrap:pretty;}
+  .lead{font-size:19px;max-width:60ch;color:rgba(232,238,246,.82);}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font:700 16px/1 var(--sans);text-decoration:none;cursor:pointer;border:0;transition:transform .25s var(--ease),background-color .25s,box-shadow .25s;}
+  .btn svg{flex:none;}
+  .btn-wa{background:var(--wa);color:#fff;box-shadow:0 10px 24px -10px rgba(0,0,0,.55);}
+  .btn-wa:hover{background:#0B6634;transform:translateY(-2px);}
+  .btn-ghost{color:var(--thread);border:var(--seam);background:transparent;}
+  .btn-ghost:hover{background:rgba(232,238,246,.08);}
+  .btn-ink{background:var(--navy);color:#fff;}
+  .btn-ink:hover{background:var(--steel);}
+  .btn[disabled]{opacity:.6;cursor:progress;transform:none;}
+
+  /* header */
+  header{position:fixed;inset:0 0 auto 0;z-index:50;transition:background-color .3s,box-shadow .3s;}
+  header.scrolled{background:rgba(12,26,46,.92);box-shadow:0 8px 24px -16px rgba(0,0,0,.6);backdrop-filter:saturate(1.2) blur(8px);}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:24px;height:76px;}
+  .bar img{height:40px;width:auto;}
+  .bar nav{display:flex;gap:28px;}
+  .bar nav a{font-weight:600;font-size:15px;text-decoration:none;color:rgba(232,238,246,.85);padding:8px 0;border-bottom:1.5px dashed transparent;}
+  .bar nav a:hover,.bar nav a[aria-current="true"]{color:#fff;border-bottom-color:rgba(232,238,246,.6);}
+  .bar .btn{min-height:44px;padding:0 18px;font-size:15px;}
+  .menu-btn{display:none;width:44px;height:44px;border-radius:12px;border:var(--seam);background:transparent;color:var(--thread);cursor:pointer;align-items:center;justify-content:center;}
+  .drawer{position:fixed;inset:76px 0 auto 0;background:var(--night);border-top:var(--seam);padding:12px 28px 28px;display:none;z-index:49;}
+  .drawer.open{display:block;}
+  .drawer a{display:block;padding:14px 0;font-weight:600;font-size:18px;text-decoration:none;border-bottom:1px dashed rgba(232,238,246,.18);}
+  .drawer .btn{margin-top:20px;width:100%;justify-content:center;}
+
+  /* night sky: stitched stars */
+  .sky{position:relative;isolation:isolate;}
+  /* window lights: three offset layers at different tile sizes so the field never reads as a lattice */
+  .sky::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='433' height='347'%3E%3Cg stroke='%23A9C3E0' stroke-width='1.3' stroke-linecap='round' opacity='.7'%3E%3Cpath d='M41 38v9M36.5 42.5h9'/%3E%3Cpath d='M301 212v7M297.5 215.5h7'/%3E%3C/g%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='271' height='229'%3E%3Cg stroke='%237FA7D1' stroke-width='1' stroke-linecap='round' opacity='.5'%3E%3Cpath d='M190 31v5M187.5 33.5h5'/%3E%3Cpath d='M66 171v5M63.5 173.5h5'/%3E%3Cpath d='M231 140v4M229 142h4'/%3E%3C/g%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='157' height='191'%3E%3Cg fill='%237FA7D1' opacity='.35'%3E%3Ccircle cx='22' cy='160' r='1'/%3E%3Ccircle cx='119' cy='64' r='1.2'/%3E%3C/g%3E%3C/svg%3E");
+    background-position:0 0,113px 61px,47px 139px;}
+
   /* HERO */
-  .hero{
-    min-height:100vh;background:var(--navy);position:relative;
-    display:flex;align-items:center;overflow:hidden;padding:120px 0 60px;
+  .hero{min-height:100svh;background:radial-gradient(120% 90% at 75% 40%,var(--dusk) 0%,var(--navy) 38%,var(--night) 100%);display:flex;align-items:center;padding:110px 0 72px;overflow:hidden;}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;}
+  .hero h1{font-size:clamp(38px,5.4vw,72px);letter-spacing:-.03em;margin-bottom:22px;color:#fff;}
+  .hero h1 em{font-style:normal;color:var(--sky);}
+  .hero .lead{margin-bottom:34px;}
+  .cta-row{display:flex;flex-wrap:wrap;gap:14px;}
+  .hero-note{margin-top:28px;font-size:14px;color:rgba(232,238,246,.8);display:flex;gap:8px;align-items:center;}
+
+  /* the quilt */
+  .quilt{--unfold:0;--f:calc(1 - var(--unfold));position:relative;aspect-ratio:7/6;perspective:1200px;}
+  .quilt-inner{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:0;transform-style:preserve-3d;
+    transform:rotateX(calc(30deg * var(--f))) rotateZ(calc(-9deg * var(--f))) scale(calc(1 - .06 * var(--f)));}
+  .patch{position:relative;overflow:hidden;outline:2px dashed rgba(232,238,246,.75);outline-offset:-1px;background:var(--dusk);transform-style:preserve-3d;}
+  .patch img{width:100%;height:100%;object-fit:cover;}
+  .patch::after{content:"";position:absolute;inset:0;background:var(--tint,rgba(20,39,66,.18));mix-blend-mode:multiply;pointer-events:none;}
+  /* facet light: the fold reads as a fold because each patch catches light differently */
+  .patch::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--facet);opacity:var(--f);}
+  .patch .tag{position:absolute;z-index:2;left:12px;bottom:12px;color:#fff;background:rgba(12,26,46,.82);padding:5px 10px;border-radius:999px;outline:1px dashed rgba(232,238,246,.55);outline-offset:2px;font-size:11.5px;}
+  .p1{grid-column:1/4;grid-row:1/5;transform:rotateY(calc(9deg * var(--f)));transform-origin:right center;--tint:rgba(45,90,142,.34);--facet:linear-gradient(90deg,rgba(12,26,46,.55),rgba(12,26,46,0) 70%);}
+  .p2{grid-column:4/7;grid-row:1/3;transform:rotateX(calc(-9deg * var(--f)));transform-origin:center bottom;--tint:rgba(127,167,209,.3);--facet:linear-gradient(0deg,rgba(232,238,246,.28),rgba(12,26,46,.35));}
+  .p3{grid-column:4/7;grid-row:3/5;z-index:2;--tint:rgba(20,39,66,.08);transform:translateZ(calc(70px * var(--f))) rotateX(calc(-6deg * var(--f)));transform-origin:center top;box-shadow:0 calc(48px * var(--f)) 60px -18px rgba(0,0,0,calc(.7 * var(--f)));--facet:linear-gradient(135deg,rgba(232,238,246,.18),rgba(232,238,246,0) 60%);}
+  .p4{grid-column:1/3;grid-row:5/7;transform:rotateX(calc(10deg * var(--f)));transform-origin:center top;--tint:rgba(27,52,86,.42);--facet:linear-gradient(180deg,rgba(12,26,46,.6),rgba(12,26,46,.05));}
+  .p5{grid-column:3/7;grid-row:5/7;transform:rotateX(calc(10deg * var(--f)));transform-origin:center top;--tint:rgba(45,90,142,.3);--facet:linear-gradient(180deg,rgba(12,26,46,.5),rgba(127,167,209,.12));}
+
+  /* sections: night to morning */
+  section{padding:112px 0;}
+  .s-how{background:var(--navy);}
+  .s-diary{background:linear-gradient(180deg,var(--navy),var(--dusk));}
+  .s-get{background:linear-gradient(180deg,var(--dusk),var(--steel));}
+  .s-cred{background:linear-gradient(180deg,var(--steel) 0%,#3A679C 100%);}
+  .s-day{background:var(--morning);color:var(--ink);}
+  .s-day .lead{color:var(--ink-2);}
+
+  /* how: stitched path */
+  /* how: patches stitched one to the next along a single seam */
+  .seamline{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;}
+  .seamline li{position:relative;padding:0 26px 0 0;}
+  .seamline .mini{position:relative;aspect-ratio:4/3;outline:var(--seam);outline-offset:-1px;overflow:hidden;margin:0 0 22px;background:var(--dusk);}
+  .seamline li:nth-child(odd) .mini{transform:rotate(-1.2deg);}
+  .seamline li:nth-child(even) .mini{transform:rotate(1deg) translateY(10px);}
+  .seamline li:not(:last-child)::after{content:"";position:absolute;top:38%;right:-2px;width:30px;border-top:var(--seam);}
+  .seamline .mini img{width:100%;height:100%;object-fit:cover;}
+  .seamline .mini.pair{display:grid;grid-template-columns:1fr 1fr;}
+  .seamline .mini.pair img+img{border-left:var(--seam);}
+  .seamline .mini .tag{position:absolute;left:10px;bottom:10px;color:#fff;background:rgba(12,26,46,.82);padding:4px 9px;border-radius:999px;font-size:11.5px;}
+  .seamline h3{font-size:21px;margin-bottom:8px;color:#fff;}
+  .seamline p{color:rgba(232,238,246,.8);font-size:16px;}
+
+  /* diary: lens + patches */
+  .diary{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:36px;margin-top:48px;align-items:start;}
+  .lens{position:relative;border:var(--seam);border-radius:4px;overflow:hidden;background:var(--night);aspect-ratio:16/10;}
+  .lens img{width:100%;height:100%;object-fit:cover;}
+  .lens figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 20px;background:linear-gradient(180deg,transparent,rgba(12,26,46,.92) 45%);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;}
+  .lens figcaption strong{font-size:20px;color:#fff;}
+  .lens figcaption span{font-size:14px;color:rgba(232,238,246,.78);}
+  .flights{list-style:none;display:flex;flex-direction:column;gap:0;border-top:var(--seam);}
+  .flight{border-bottom:var(--seam);}
+  .flight button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:12px 6px;transition:opacity .3s,background-color .3s;}
+  .flight img{width:64px;height:48px;object-fit:cover;border:1px dashed rgba(232,238,246,.4);border-radius:3px;}
+  .flight .tag{display:block;color:var(--sky);font-size:11px;margin-bottom:2px;}
+  .flight b{font-weight:600;font-size:15.5px;color:#fff;line-height:1.3;}
+  .flights[data-open] .flight button{opacity:.72;}
+  .flights[data-open] .flight button[aria-pressed="true"]{opacity:1;background:rgba(232,238,246,.07);}
+  .flight button:hover{opacity:1;}
+  .flight button:focus-visible{outline:2px solid var(--sky);outline-offset:-2px;}
+  .honest{margin-top:22px;font-size:14px;color:rgba(232,238,246,.84);max-width:70ch;}
+
+  /* maps: processed outputs as moving patches */
+  .s-maps{background:var(--dusk);}
+  .maps{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.95fr) minmax(0,.85fr);gap:28px;margin-top:44px;align-items:start;}
+  .clip{margin:0;position:relative;}
+  .clip video{display:block;width:100%;height:auto;background:var(--night);outline:2px dashed rgba(232,238,246,.7);outline-offset:-1px;}
+  .clip-main video{transform:rotate(-1deg);}
+  .clip:not(.clip-main):not(.clip-tall) video{transform:rotate(.8deg);}
+  .clip .tag{position:absolute;left:12px;top:12px;color:#fff;background:rgba(12,26,46,.82);padding:5px 10px;border-radius:999px;font-size:11.5px;}
+  .clip figcaption{margin-top:14px;font-size:15px;color:rgba(232,238,246,.82);}
+  .clip figcaption b{display:block;color:#fff;font-size:17px;margin-bottom:2px;}  /* deliverables ledger */
+  .ledger{margin-top:52px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;}
+  .ledger div{padding:26px 0;border-top:var(--seam);display:grid;grid-template-columns:150px 1fr;gap:20px;}
+  .ledger dt{font-family:var(--round);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#fff;padding-top:4px;}
+  .ledger dd{color:rgba(232,238,246,.86);}
+  .ledger dd em{display:block;font-style:normal;color:#E3EBF5;margin-top:6px;font-size:15px;}
+  .also{margin-top:64px;padding-top:28px;border-top:var(--seam);max-width:62ch;}
+  /* facade inspection: who does what, side by side */
+  .s-facade{background:var(--steel);}
+  .facade{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;}
+  .facade-photo{position:relative;margin:0;outline:2px dashed rgba(232,238,246,.75);outline-offset:-1px;overflow:hidden;transform:rotate(-1.5deg);box-shadow:0 30px 50px -24px rgba(0,0,0,.55);aspect-ratio:4/5;}
+  .facade-photo img{width:100%;height:100%;object-fit:cover;}
+  /* rotating patches: images cross-fade in place */
+  .rot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease;}
+  .rot img.on{opacity:1;}
+  .rot .tag{transition:opacity .4s;}
+  .facade-photo .tag{position:absolute;left:12px;bottom:12px;color:#fff;background:rgba(12,26,46,.82);padding:5px 10px;border-radius:999px;font-size:11.5px;}
+  .s-facade h2{color:#fff;}
+  .s-facade .lead{color:rgba(255,255,255,.9);}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:32px 0 30px;border-top:var(--seam);}
+  .split > div{padding:22px 24px 0 0;}
+  .split > div + div{padding-left:24px;border-left:var(--seam);}
+  .split h3{font-size:18px;color:#fff;margin-bottom:12px;}
+  .split ul{list-style:none;display:grid;gap:10px;}
+  .split li{color:rgba(255,255,255,.92);font-size:16px;padding-left:18px;position:relative;}
+  .split li::before{content:"";position:absolute;left:0;top:.7em;width:8px;border-top:2px dashed rgba(232,238,246,.8);}
+  .also h3{font-size:22px;margin-bottom:8px;color:#fff;}
+  .also p{color:rgba(232,238,246,.84);}
+
+  /* credentials */
+  .s-cred h2{color:#fff;}
+  .creds{margin-top:44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid rgba(12,26,46,.25);border-radius:6px;background:rgba(244,247,251,.94);color:var(--ink);}
+  .creds div{padding:26px 22px;border-right:1px solid rgba(20,39,66,.18);}
+  .creds div:last-child{border-right:0;}
+  .creds strong{display:block;font-size:19px;line-height:1.25;font-variant-numeric:tabular-nums;margin-bottom:8px;}
+  .creds p{font-size:14.5px;color:var(--ink-2);}
+  .creds .cred-ic,.creds .cred-logo{display:block;height:36px;width:auto;margin-bottom:16px;}
+  .creds .cred-ic{width:36px;color:var(--ink);}
+  .creds .nw{white-space:nowrap;}
+  .creds a{color:var(--steel);text-underline-offset:3px;}
+
+  /* FAQ */
+  .faq{margin-top:40px;max-width:880px;border-top:1px solid var(--line-light);}
+  .faq details{border-bottom:1px solid var(--line-light);}
+  .faq summary{cursor:pointer;list-style:none;padding:22px 44px 22px 0;font-weight:700;font-size:19px;position:relative;}
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary::after{content:"";position:absolute;right:6px;top:50%;width:14px;height:14px;margin-top:-10px;border-right:2px solid var(--steel);border-bottom:2px solid var(--steel);transform:rotate(45deg);transition:transform .3s var(--ease);}
+  .faq details[open] summary::after{transform:rotate(225deg);margin-top:-3px;}
+  .faq details p{padding:0 0 24px;color:var(--ink-2);max-width:70ch;}
+
+  /* contact */
+  .contact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:start;margin-top:12px;}
+  .contact .btn-wa{min-height:60px;font-size:18px;padding:0 30px;margin:8px 0 26px;}
+  .direct{list-style:none;border-top:1px solid var(--line-light);}
+  .direct li{border-bottom:1px solid var(--line-light);}
+  .direct a{display:flex;justify-content:space-between;gap:16px;padding:16px 0;text-decoration:none;font-weight:600;min-height:44px;}
+  .direct a span:last-child{color:var(--ink-2);font-weight:500;}
+  .direct a:hover span:first-child{text-decoration:underline;text-underline-offset:4px;}
+  form{background:#fff;border:1px solid var(--line-light);border-radius:8px;padding:34px 30px;box-shadow:0 18px 40px -28px rgba(20,39,66,.45);}
+  .field select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%232D5A8E' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;cursor:pointer;}
+  form h3{font-size:22px;margin-bottom:4px;}
+  form > p{color:var(--ink-2);font-size:15px;margin-bottom:22px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px;}
+  .field input,.field select,.field textarea{width:100%;font:16px var(--sans);color:var(--ink);background:var(--morning);border:1.5px solid var(--line-light);border-radius:10px;padding:12px 14px;transition:border-color .2s,box-shadow .2s;}
+  .field input::placeholder,.field textarea::placeholder{color:#5D7290;}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px rgba(45,90,142,.2);}
+  .field textarea{min-height:96px;resize:vertical;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  form .btn{width:100%;justify-content:center;margin-top:6px;}
+  .msg{margin-top:16px;padding:14px 16px;border-radius:10px;font-size:15px;display:none;}
+  .msg.show{display:block;}
+  .msg.ok{background:#E6F0FA;border:1.5px dashed var(--steel);color:var(--ink);}
+  .msg.err{background:#EEF2F7;border:1.5px solid var(--ink);color:var(--ink);}
+  .msg a{font-weight:700;}
+
+  footer{background:var(--night);padding:56px 0 36px;color:rgba(232,238,246,.75);font-size:15px;}
+  .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px;align-items:flex-start;}
+  .foot img{height:38px;width:auto;margin-bottom:14px;}
+  .foot nav{display:flex;flex-wrap:wrap;gap:4px 22px;}
+  .foot nav a{text-decoration:none;padding:10px 0;display:inline-block;}
+  .foot nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:4px;}
+  .legal{margin-top:28px;padding-top:20px;border-top:1px dashed rgba(232,238,246,.2);font-size:13.5px;}
+
+  .float-wa{position:fixed;right:20px;bottom:20px;z-index:40;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 12px 24px -8px rgba(0,0,0,.5);transition:transform .25s var(--ease),opacity .3s;}
+  .float-wa:hover{transform:scale(1.06);}
+  .float-wa.hide{opacity:0;pointer-events:none;}
+
+  @media (max-width:980px){
+    .bar nav,.bar .btn{display:none;}
+    .menu-btn{display:inline-flex;}
+    .hero{padding-top:100px;}
+    .hero-grid{grid-template-columns:1fr;gap:40px;}
+    .seamline{grid-template-columns:1fr 1fr;gap:40px 0;}
+    .seamline li:nth-child(2)::after{display:none;}
+    .diary{grid-template-columns:1fr;}
+    .ledger{grid-template-columns:1fr;}
+    .facade{grid-template-columns:1fr;gap:36px;}
+    .maps{grid-template-columns:1fr 1fr;}
+    .clip-main{grid-column:1/-1;}
+    .facade-photo{aspect-ratio:16/10;max-width:560px;}
+    .creds{grid-template-columns:1fr 1fr;}
+    .creds div:nth-child(2){border-right:0;}
+    .creds div:nth-child(-n+2){border-bottom:1px solid rgba(20,39,66,.18);}
+    .contact{grid-template-columns:1fr;}
   }
-  .hero-svg{position:absolute;inset:0;width:100%;height:100%;opacity:.12;pointer-events:none;}
-  .hero-glow{position:absolute;border-radius:50%;filter:blur(120px);pointer-events:none;}
-  .glow-1{width:500px;height:500px;background:var(--steel);top:-100px;right:-100px;opacity:.4;}
-  .glow-2{width:400px;height:400px;background:var(--green);bottom:-100px;left:-80px;opacity:.18;}
-  .hero-content{position:relative;z-index:2;max-width:880px;}
-  .badge{
-    display:inline-flex;align-items:center;gap:10px;padding:8px 18px;
-    border:1px solid var(--green);border-radius:50px;background:transparent;
-    color:var(--white);font-size:13px;font-weight:600;margin-bottom:28px;
+  @media (max-width:560px){
+    body{font-size:16px;}
+    section{padding:80px 0;}
+    .wrap{padding:0 20px;}
+    .seamline{grid-template-columns:1fr;}
+    .seamline li{padding:0;}
+    .seamline li::after{display:none;}
+    .ledger div{grid-template-columns:1fr;gap:6px;}
+    .creds{grid-template-columns:1fr;}
+    .creds div{border-right:0;border-bottom:1px solid rgba(20,39,66,.18);}
+    .creds div:last-child{border-bottom:0;}
+    .row2{grid-template-columns:1fr;gap:0;}
+    .split{grid-template-columns:1fr;}
+    .split > div + div{padding-left:0;border-left:0;border-top:var(--seam);margin-top:22px;}
+    form{padding:26px 20px;}
+    .cta-row .btn{width:100%;justify-content:center;}
+    .flights{display:grid;grid-template-columns:1fr;}
+    .lens{aspect-ratio:4/3;}
+    .lens figcaption{padding:12px 14px;gap:2px 10px;background:linear-gradient(180deg,transparent,rgba(12,26,46,.9) 30%);}
+    .lens figcaption strong{font-size:16px;}
+    .lens figcaption span{font-size:13px;}
   }
-  .badge .dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 12px var(--green);}
-  .hero h1{
-    color:var(--white);font-size:clamp(32px,5vw,56px);font-weight:800;
-    line-height:1.15;margin-bottom:24px;letter-spacing:-1px;
-  }
-  .hero p{
-    color:rgba(255,255,255,.78);font-size:clamp(16px,2vw,19px);
-    max-width:680px;margin-bottom:36px;font-weight:300;
-  }
-  .hero-cta{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:56px;}
-  .btn{
-    display:inline-flex;align-items:center;gap:10px;padding:15px 30px;
-    border-radius:10px;font-weight:600;font-size:15px;transition:transform .2s,box-shadow .2s;cursor:pointer;border:none;
-  }
-  .btn-wa{background:var(--green);color:var(--white);box-shadow:0 8px 24px rgba(37,211,102,.3);}
-  .btn-wa:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(37,211,102,.45);}
-  .btn-outline{background:transparent;color:var(--white);border:1.5px solid rgba(255,255,255,.3);}
-  .btn-outline:hover{border-color:var(--white);background:rgba(255,255,255,.08);transform:translateY(-2px);}
-  .btn-white{background:var(--white);color:var(--steel);}
-  .btn-white:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.2);}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:680px;}
-  .stat{border-left:2px solid var(--steel);padding-left:18px;}
-  .stat strong{display:block;color:var(--white);font-size:26px;font-weight:800;}
-  .stat span{color:rgba(255,255,255,.6);font-size:13px;}
-  /* SECTIONS */
-  section{padding:90px 0;}
-  .section-label{color:var(--steel);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;}
-  .section-title{font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.5px;margin-bottom:16px;line-height:1.2;}
-  .section-sub{color:var(--gray);font-size:17px;max-width:640px;}
-  .card-img {
-    position: absolute;
-    inset: 0;
-    background-size: cover;
-    background-position: center;
-    opacity: 0.20;
-    filter: blur(1px);
-    z-index: 0;
-    pointer-events: none;
-  }
-  /* SERVICES */
-  .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:48px;}
-  .service-card{
-    background:var(--white);border:1px solid var(--border);border-radius:16px;
-    padding:36px 30px;transition:transform .3s,box-shadow .3s,border-top-color .3s;
-    border-top:3px solid transparent;position:relative;overflow:hidden;
-  }
-  .service-card:hover{transform:translateY(-8px);box-shadow:0 20px 40px rgba(10,22,40,.08);border-top-color:var(--steel);}
-  .service-icon{
-    width:64px;height:64px;border-radius:14px;background:var(--light);
-    display:flex;align-items:center;justify-content:center;margin-bottom:22px;
-    position:relative;z-index:2;
-  }
-  .service-card > div{position:relative;z-index:2;}
-  .service-card h3{font-size:21px;font-weight:700;margin-bottom:12px;}
-  .service-card p{color:var(--gray);font-size:15px;font-weight:500;}
-  /* DIFERENCIAIS */
-  .diferenciais{background:var(--light);}
-  .dif-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px;}
-  .dif-card{border-radius:18px;padding:40px 34px;position:relative;overflow:hidden;}
-  .dif-trad{background:var(--white);border:1px solid var(--border);}
-  .dif-drone{background:var(--navy);border:1.5px solid var(--steel);}
-  .dif-head{display:flex;align-items:center;gap:14px;margin-bottom:24px;}
-  .dif-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-  .icon-x{background:rgba(192,57,43,.12);}
-  .icon-check{background:rgba(37,211,102,.15);}
-  .dif-card h3{font-size:22px;font-weight:700;}
-  .dif-trad h3{color:var(--navy);}
-  .dif-drone h3{color:var(--white);}
-  .dif-list{list-style:none;display:flex;flex-direction:column;gap:14px;}
-  .dif-list li{display:flex;align-items:flex-start;gap:12px;font-size:15px;}
-  .dif-trad .dif-list li{color:var(--gray);}
-  .dif-drone .dif-list li{color:rgba(255,255,255,.85);}
-  .mark{flex-shrink:0;font-weight:800;font-size:16px;margin-top:1px;}
-  .mark-x{color:var(--red);}
-  .mark-check{color:var(--green);}
-  .recomendado{
-    position:absolute;top:20px;right:20px;background:var(--green);color:var(--white);
-    font-size:12px;font-weight:700;padding:6px 14px;border-radius:50px;text-transform:uppercase;letter-spacing:1px;
-  }
-  /* SOBRE */
-  .sobre-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-top:48px;}
-  .cred-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px;}
-  .cred-card{background:var(--light);border-radius:14px;padding:22px 20px;}
-  .cred-icon{width:38px;height:38px;border-radius:10px;background:rgba(45,90,142,.1);display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
-  .cred-card h4{font-size:15px;font-weight:700;margin-bottom:4px;}
-  .cred-card p{font-size:13px;color:var(--gray);}
-  .sobre-visual{display:flex;align-items:center;justify-content:center;}
-  .shield-badge{
-    width:340px;height:340px;border-radius:50%;
-    background:linear-gradient(135deg,var(--navy),var(--steel));
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    text-align:center;padding:30px;box-shadow:0 30px 60px rgba(10,22,40,.25);
-    position:relative;
-  }
-  .shield-badge::before{
-    content:'';position:absolute;inset:8px;border:1px solid rgba(255,255,255,.15);border-radius:50%;
-  }
-  .shield-badge .big{color:var(--white);font-size:30px;font-weight:900;letter-spacing:-.5px;margin:14px 0 8px;}
-  .shield-badge .sub{color:rgba(255,255,255,.7);font-size:13px;max-width:220px;}
-  /* COBERTURA */
-  .cob-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:48px;}
-  .map-visual{
-    background:var(--navy);border-radius:18px;height:420px;position:relative;overflow:hidden;
-  }
-  .map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;}
-  .map-dot{position:absolute;width:10px;height:10px;background:var(--steel);border-radius:50%;}
-  .map-dot.green{background:var(--green);box-shadow:0 0 12px var(--green);}
-  .pulse{position:relative;}
-  .pulse::before,.pulse::after{
-    content:'';position:absolute;inset:0;border-radius:50%;background:var(--green);animation:pulse 2s infinite;
-  }
-  .pulse::after{animation-delay:1s;}
-  @keyframes pulse{
-    0%{transform:scale(1);opacity:.6;}
-    100%{transform:scale(3.5);opacity:0;}
-  }
-  .cob-text h3{font-size:24px;font-weight:700;margin-bottom:16px;}
-  .cob-text p{color:var(--gray);margin-bottom:16px;}
-  /* FORM SECTION */
-  .form-section{background:var(--light);}
-  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;margin-top:48px;}
-  .form-info h3{font-size:24px;font-weight:700;margin-bottom:16px;}
-  .form-info p{color:var(--gray);font-size:16px;margin-bottom:24px;line-height:1.7;}
-  .form-info .btn-wa{display:inline-flex;width:auto;}
-  .form-card{
-    background:var(--white);border:1px solid var(--border);border-radius:18px;
-    padding:38px 34px;box-shadow:0 8px 30px rgba(10,22,40,.06);
-  }
-  .form-card label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:var(--navy);}
-  .form-card input,.form-card select,.form-card textarea{
-    width:100%;padding:13px 16px;border:1.5px solid var(--border);border-radius:10px;
-    font-family:'Inter',sans-serif;font-size:15px;color:var(--navy);
-    transition:border-color .3s;outline:none;background:var(--white);
-    margin-bottom:18px;
-  }
-  .form-card input:focus,.form-card select:focus,.form-card textarea:focus{
-    border-color:var(--steel);
-  }
-  .form-card textarea{resize:vertical;min-height:100px;}
-  .form-card .btn-wa{width:100%;justify-content:center;font-size:16px;padding:16px;}
-  .form-success{
-    display:none;background:rgba(37,211,102,.1);border:1.5px solid var(--green);
-    border-radius:14px;padding:28px;text-align:center;margin-top:18px;
-  }
-  .form-success.show{display:block;}
-  .form-success svg{margin-bottom:12px;}
-  .form-success h4{color:var(--green);font-size:20px;font-weight:700;margin-bottom:8px;}
-  .form-success p{color:var(--gray);font-size:15px;}
-  /* CTA SECTION */
-  .cta-section{background:var(--steel);text-align:center;}
-  .cta-section h2{color:var(--white);font-size:clamp(26px,4vw,38px);font-weight:800;margin-bottom:16px;}
-  .cta-section p{color:rgba(255,255,255,.85);font-size:17px;max-width:560px;margin:0 auto 32px;}
-  /* CONTACT */
-  .contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px;}
-  .contact-card{
-    background:var(--white);border:1px solid var(--border);border-radius:16px;padding:36px 28px;
-    text-align:center;transition:transform .3s,box-shadow .3s;
-  }
-  .contact-card:hover{transform:translateY(-6px);box-shadow:0 16px 36px rgba(10,22,40,.08);}
-  .contact-icon{width:56px;height:56px;border-radius:14px;background:var(--light);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
-  .contact-card h4{font-size:14px;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600;}
-  .contact-card p{font-size:18px;font-weight:700;color:var(--navy);}
-  .contact-card a{color:var(--navy);}
-  /* FOOTER */
-  footer{background:var(--navy);padding:70px 0 0;color:rgba(255,255,255,.7);}
-  .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:48px;padding-bottom:48px;}
-  .footer-col h4{color:var(--white);font-size:16px;font-weight:700;margin-bottom:20px;}
-  .footer-col p{font-size:14px;margin-bottom:20px;line-height:1.7;}
-  .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:12px;}
-  .footer-col ul a{font-size:14px;color:rgba(255,255,255,.7);transition:color .2s;}
-  .footer-col ul a:hover{color:var(--green);}
-  .social-row{display:flex;gap:12px;margin-top:8px;}
-  .social-row a{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;transition:background .2s;}
-  .social-row a:hover{background:var(--green);}
-  .footer-bottom{
-    border-top:1px solid rgba(255,255,255,.1);padding:24px 0;
-    display:flex;justify-content:space-between;align-items:center;font-size:13px;
-  }
-  .footer-bottom a{color:var(--green);font-weight:600;}
-  /* FLOATING WA */
-  .float-wa{
-    position:fixed;bottom:24px;right:24px;width:60px;height:60px;border-radius:50%;
-    background:var(--green);display:flex;align-items:center;justify-content:center;
-    z-index:900;box-shadow:0 8px 24px rgba(37,211,102,.4);transition:transform .2s;
-  }
-  .float-wa:hover{transform:scale(1.08);}
-  .float-wa::before{
-    content:'';position:absolute;inset:0;border-radius:50%;background:var(--green);
-    animation:waPulse 2.2s infinite;z-index:-1;
-  }
-  @keyframes waPulse{
-    0%{transform:scale(1);opacity:.6;}
-    100%{transform:scale(1.8);opacity:0;}
-  }
-  /* REVEAL */
-  .reveal{opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease;}
-  .reveal.visible{opacity:1;transform:translateY(0);}
-  /* MOBILE */
-  @media(max-width:900px){
-    .nav-center{display:none;}
-    .hamburger{display:flex;}
-    .services-grid,.dif-grid,.sobre-grid,.cob-grid,.form-grid,.contact-grid,.cred-grid,.footer-grid{grid-template-columns:1fr;}
-    .stats{grid-template-columns:1fr;gap:18px;}
-    .footer-bottom{flex-direction:column;gap:12px;text-align:center;}
-    section{padding:60px 0;}
-    .shield-badge{width:280px;height:280px;}
-    .map-visual{height:320px;}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    .quilt{--unfold:.25 !important;}
+    *,*::before,*::after{transition:none !important;}
   }
 </style>
-  <!-- Meta Pixel Code -->
+<!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -304,400 +312,306 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=1663275024759086&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-WD8JT0FY5L">
-</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WD8JT0FY5L"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-
   gtag('config', 'G-WD8JT0FY5L');
 </script>
 </head>
 <body>
-<!-- HEADER -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35M12.05 21.79a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.89-9.89 9.89m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.41z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
 <header id="header">
-  <div class="container header-inner">
-    <a href="#hero"><img src="AERIAL DATA BR header branco.png" alt="Aerial Data BR" style="height:42px; width:auto;"></a>
-    <nav class="nav-center">
-      <a href="#servicos">Serviços</a>
-      <a href="#diferenciais">Diferenciais</a>
-      <a href="#sobre">Sobre</a>
-      <a href="#cobertura">Cobertura</a>
+  <div class="wrap bar">
+    <a href="#inicio" aria-label="Aerial Data BR, início"><img src="AERIAL DATA BR header branco.png" alt="Aerial Data BR" width="150" height="40"></a>
+    <nav aria-label="Principal">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#diario">O diário</a>
+      <a href="#entregas">Entregas</a>
+      <a href="#fachadas">Fachadas</a>
+      <a href="#credenciais">Credenciais</a>
       <a href="#contato">Contato</a>
     </nav>
-    <button class="hamburger" id="hamburger" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
+    <a class="btn btn-wa" href="https://wa.me/5521996317970" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="drawer" aria-label="Abrir menu"><svg width="22" height="22"><use href="#i-menu"/></svg></button>
   </div>
 </header>
-<div class="mobile-menu" id="mobileMenu">
-  <a href="#servicos">Serviços</a>
-  <a href="#diferenciais">Diferenciais</a>
-  <a href="#sobre">Sobre</a>
-  <a href="#cobertura">Cobertura</a>
+<div class="drawer" id="drawer">
+  <a href="#como-funciona">Como funciona</a>
+  <a href="#diario">O diário</a>
+  <a href="#entregas">Entregas</a>
+  <a href="#fachadas">Fachadas</a>
+  <a href="#credenciais">Credenciais</a>
   <a href="#contato">Contato</a>
+  <a class="btn btn-wa" href="https://wa.me/5521996317970" target="_blank" rel="noopener"><svg width="18" height="18"><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
 </div>
-<div class="overlay" id="overlay"></div>
-<!-- HERO -->
-<section class="hero" id="hero">
-  <div class="card-img" style="background-image:url('FUNDO_HEADER.webp');"></div>
-  <svg class="hero-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-    <g fill="none" stroke="#2d5a8e" stroke-width="1.2">
-      <path d="M0,180 Q360,80 720,160 T1440,140"/>
-      <path d="M0,240 Q360,140 720,220 T1440,200"/>
-      <path d="M0,300 Q360,200 720,280 T1440,260"/>
-      <path d="M0,360 Q360,260 720,340 T1440,320"/>
-      <path d="M0,420 Q360,320 720,400 T1440,380"/>
-      <path d="M0,480 Q360,380 720,460 T1440,440"/>
-      <path d="M0,540 Q360,440 720,520 T1440,500"/>
-      <path d="M0,600 Q360,500 720,580 T1440,560"/>
-      <path d="M0,660 Q360,560 720,640 T1440,620"/>
-      <path d="M0,720 Q360,620 720,700 T1440,680"/>
-      <path d="M0,780 Q360,680 720,760 T1440,740"/>
-    </g>
-    <g fill="none" stroke="#25d366" stroke-width="1" opacity=".6">
-      <path d="M0,400 Q300,340 600,380 T1200,360 T1440,380"/>
-      <path d="M0,460 Q300,400 600,440 T1200,420 T1440,440"/>
-      <path d="M0,520 Q300,460 600,500 T1200,480 T1440,500"/>
-    </g>
-  </svg>
-  <div class="hero-glow glow-1"></div>
-  <div class="hero-glow glow-2"></div>
-  <div class="container hero-content">
-    
-    <h1>Inspeção predial e acompanhamento de obras com drones</h1>
-    <p>Tecnologia, segurança e precisão em cada voo. Identificamos patologias, geramos modelos 3D sem riscos, com entrega rápida e dados georreferenciados.</p>
-    <div class="hero-cta">
-      <a href="https://wa.me/5521996317970" target="_blank" rel="noopener" class="btn btn-wa">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        Falar no WhatsApp
-      </a>
-      <a href="#servicos" class="btn btn-outline">Ver serviços</a>
+
+<main>
+<section class="hero sky" id="inicio">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>O registro aéreo da sua obra, <em>voo a voo.</em></h1>
+      <p class="lead">Voos periódicos sobre o mesmo canteiro, com cada entrega organizada por data para a diretoria, investidores e compradores.</p>
+      <div class="cta-row">
+        <a class="btn btn-wa" href="https://wa.me/5521996317970" target="_blank" rel="noopener"><svg width="20" height="20"><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
+        <a class="btn btn-ghost" href="#contato">Pedir orçamento</a>
+      </div>
+      <p class="hero-note">Drone cadastrado na ANAC · Seguro RETA vigente · Região Metropolitana do Rio</p>
     </div>
-  
-</section>
-<!-- SERVICES -->
-<section id="servicos">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-label">Nossos Serviços</div>
-      <h2 class="section-title">Soluções aéreas para construção civil</h2>
-    </div>
-    <div class="services-grid">
-      <div class="service-card reveal" style="position:relative;overflow:hidden;">
-        <div class="card-img" style="background-image:url('qtauwkc.webp');"></div>
-        <div style="position:relative;z-index:2;">
-          <div class="service-icon">
-             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2d5a8e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 11h.01"/><path d="M15 11h.01"/></svg>
-          </div>
-          <h3>Inspeção Predial</h3>
-          <p>Identificação de patologias, fissuras, trincas, infiltrações e falhas construtivas com imagens 4K de alta resolução, sem necessidade de acesso em altura.</p>
-        </div>
-      </div>
-      <div class="service-card reveal" style="position:relative;overflow:hidden;">
-        <div class="card-img" style="background-image:url('mapaereo.webp');"></div>
-        <div style="position:relative;z-index:2;">
-          <div class="service-icon">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2d5a8e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/><line x1="12" y1="22" x2="12" y2="15.5"/><polyline points="22 8.5 12 15.5 2 8.5"/><line x1="12" y1="2" x2="12" y2="8.5"/></svg>
-          </div>
-          <h3>Mapeamento Aéreo</h3>
-          <p>Ortomosaicos, modelos 3D, levantamentos topográficos e medições de área/volume com precisão centimétrica.</p>
-        </div>
-      </div>
-      <div class="service-card reveal" style="position:relative;overflow:hidden;">
-        <div class="card-img" style="background-image:url('Worker_Carrying.png');"></div>
-        <div style="position:relative;z-index:2;">
-          <div class="service-icon">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2d5a8e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-          </div>
-          <h3>Monitoramento de Ativos</h3>
-          <p>Acompanhamento de obra com time lapse, hiperlapse, comparativo de períodos e streaming de obra.</p>
-        </div>
-      </div>
+    <div class="quilt" id="quilt" aria-hidden="true">
+      <div class="quilt-inner">
+        <div class="patch p1 rot"><img class="on" src="voos/v03-terreno-2706.webp" alt="" fetchpriority="high" data-tag="27 jun · terreno"><img data-src="voos/f01-fachada-1507.webp" alt="" data-tag="15 jul · fachada"><img data-src="voos/p02-ortomosaico.webp" alt="" data-tag="ortomosaico"><span class="tag">27 jun · terreno</span></div>
+        <div class="patch p2 rot"><img class="on" src="voos/v04-entorno-2706.webp" alt=""><img data-src="voos/f05-cobertura-1507.webp" alt=""><img data-src="voos/v11-terreno-2606c.webp" alt=""></div>
+        <div class="patch p3 rot"><img class="on" src="voos/v13-terreno-2706b.webp" alt="" data-tag="27 jun · movimentação de terra"><img data-src="voos/p04-modelo-3d-anotado.webp" alt="" data-tag="modelo 3D com anotações"><img data-src="voos/f02-fachada-1507b.webp" alt="" data-tag="15 jul · fachada"><span class="tag">27 jun · movimentação de terra</span></div>
+        <div class="patch p4 rot"><img class="on" src="voos/v02-terreno-2606b.webp" alt=""><img data-src="voos/f03-fachada-1507c.webp" alt=""><img data-src="voos/v10-coberturas-2706.webp" alt=""></div>
+        <div class="patch p5 rot"><img class="on" src="voos/v01-terreno-2606.webp" alt="" data-tag="26 jun · terreno"><img data-src="voos/f04-fachada-1507d.webp" alt="" data-tag="15 jul · fachada"><img data-src="voos/v09-terreno-0108.webp" alt="" data-tag="01 ago · terreno"><span class="tag">26 jun · terreno</span></div>      </div>
     </div>
   </div>
 </section>
-<!-- DIFERENCIAIS -->
-<section class="diferenciais" id="diferenciais">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-label">Por que escolher drone</div>
-      <h2 class="section-title">Drone vs. Inspeção Tradicional</h2>
+
+<section class="s-how sky" id="como-funciona">
+  <div class="wrap">
+    <h2>Um voo marcado no seu cronograma</h2>
+    <p class="lead">O plano de voo fica salvo e se repete a cada visita, para cada entrega se comparar com a anterior.</p>
+    <ol class="seamline">
+      <li><figure class="mini"><img src="voos/p01-plano-de-voo.webp" alt="" loading="lazy"><span class="tag">plano de voo</span></figure><h3>Visita e plano de voo</h3><p>Definimos a área, a altura e a rota. Cada triângulo é uma foto programada, e o plano fica salvo para as próximas visitas.</p></li>
+      <li><figure class="mini"><img src="voos/f06-fachada-1507e.webp" alt="" loading="lazy"><span class="tag">15 jul · fachada</span></figure><h3>Voos periódicos</h3><p>Semanal, quinzenal ou mensal, conforme o cronograma: canteiro, fachadas e telhado.</p></li>
+      <li><figure class="mini"><img src="voos/p03-modelo-3d.webp" alt="" loading="lazy"><span class="tag">modelo 3D</span></figure><h3>Processamento</h3><p>As fotos viram ortomosaico, modelo 3D e imagens organizadas por data. Prazo de entrega combinado na proposta.</p></li>
+      <li><figure class="mini pair"><img src="voos/v03-terreno-2706.webp" alt="" loading="lazy"><img src="voos/v09-terreno-0108.webp" alt="" loading="lazy"><span class="tag">27 jun · 01 ago</span></figure><h3>Comparativo no tempo</h3><p>As datas lado a lado, para ver o que mudou entre uma visita e outra.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="s-diary sky" id="diario">
+  <div class="wrap">
+    <h2>O diário de voos</h2>
+    <p class="lead">Voos reais da Aerial Data em 2026. Escolha um registro para abrir.</p>
+    <div class="diary">
+      <figure class="lens" id="lens">
+        <img id="lensImg" src="voos/v03-terreno-2706.webp" alt="Terreno em movimentação de terra visto de cima, com via ao lado" width="1600" height="900">
+        <figcaption><strong id="lensTitle">27 jun 2026 · Terreno com movimentação de terra</strong><span id="lensMeta">Vista de topo</span></figcaption>
+      </figure>
+      <ul class="flights" id="flights" data-open>
+        <li class="flight"><button aria-pressed="false" data-src="voos/v01-terreno-2606.webp" data-title="26 jun 2026 · Terreno antes da obra" data-meta="Vista de topo, com a via de acesso" data-alt="Terreno vazio visto de cima, ao lado de uma avenida"><img src="voos/v01-terreno-2606.webp" alt="" loading="lazy"><span><span class="tag">26 jun 2026</span><b>Terreno antes da obra</b></span></button></li>
+        <li class="flight"><button aria-pressed="false" data-src="voos/v02-terreno-2606b.webp" data-title="26 jun 2026 · Terreno, solo exposto" data-meta="Vista de topo" data-alt="Solo exposto e vegetação rasteira vistos de cima"><img src="voos/v02-terreno-2606b.webp" alt="" loading="lazy"><span><span class="tag">26 jun 2026</span><b>Solo exposto</b></span></button></li>
+        <li class="flight"><button aria-pressed="true" data-src="voos/v03-terreno-2706.webp" data-title="27 jun 2026 · Terreno com movimentação de terra" data-meta="Vista de topo" data-alt="Terreno em movimentação de terra visto de cima, com via ao lado"><img src="voos/v03-terreno-2706.webp" alt="" loading="lazy"><span><span class="tag">27 jun 2026</span><b>Movimentação de terra</b></span></button></li>
+        <li class="flight"><button aria-pressed="false" data-src="voos/v04-entorno-2706.webp" data-title="27 jun 2026 · Entorno do terreno" data-meta="Vista de topo das coberturas vizinhas" data-alt="Coberturas de prédios e terreno vizinho vistos de cima"><img src="voos/v04-entorno-2706.webp" alt="" loading="lazy"><span><span class="tag">27 jun 2026</span><b>Entorno</b></span></button></li>
+        <li class="flight"><button aria-pressed="false" data-src="voos/v13-terreno-2706b.webp" data-title="27 jun 2026 · Máquina na movimentação de terra" data-meta="Vista de topo" data-alt="Máquina e área alagada em terreno em movimentação de terra, vista de cima"><img src="voos/v13-terreno-2706b.webp" alt="" loading="lazy"><span><span class="tag">27 jun 2026</span><b>Máquina no terreno</b></span></button></li>
+        <li class="flight"><button aria-pressed="false" data-src="voos/v11-terreno-2606c.webp" data-title="26 jun 2026 · Terreno e lotes vizinhos" data-meta="Vista de topo" data-alt="Terreno com solo exposto ao lado de lotes vizinhos, visto de cima"><img src="voos/v11-terreno-2606c.webp" alt="" loading="lazy"><span><span class="tag">26 jun 2026</span><b>Terreno e lotes vizinhos</b></span></button></li>
+        <li class="flight"><button aria-pressed="false" data-src="voos/v10-coberturas-2706.webp" data-title="27 jun 2026 · Coberturas vizinhas" data-meta="Vista de topo" data-alt="Coberturas de casas vistas de cima"><img src="voos/v10-coberturas-2706.webp" alt="" loading="lazy"><span><span class="tag">27 jun 2026</span><b>Coberturas vizinhas</b></span></button></li>
+        <li class="flight"><button aria-pressed="false" data-src="voos/v09-terreno-0108.webp" data-title="01 ago 2026 · Revisita do terreno de 27 jun" data-meta="O mesmo terreno, 35 dias depois" data-alt="Vegetação no mesmo terreno, vista de topo, 35 dias depois"><img src="voos/v09-terreno-0108.webp" alt="" loading="lazy"><span><span class="tag">01 ago 2026</span><b>Revisita, 35 dias depois</b></span></button></li>
+      </ul>
     </div>
-    <div class="dif-grid">
-      <div class="dif-card dif-trad reveal" style="overflow:hidden;">
-        <div class="card-img" style="background-image:url('rapel.webp');"></div>
-        <div class="dif-head">
-          <div class="dif-icon icon-x">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-          </div>
-          <h3>Inspeção Tradicional</h3>
-        </div>
-        <ul class="dif-list">
-          <li><span class="mark mark-x">✕</span>Risco de trabalho em altura</li>
-          <li><span class="mark mark-x">✕</span>Andaimes e equipamentos custosos</li>
-          <li><span class="mark mark-x">✕</span>Tempo prolongado</li>
-          <li><span class="mark mark-x">✕</span>Acesso limitado</li>
-          <li><span class="mark mark-x">✕</span>Documentação visual limitada</li>
-        </ul>
-      </div>
-      <div class="dif-card dif-drone reveal" style="overflow:hidden;">
-        <div class="card-img" style="background-image:url('INSPEÇÃO COM DRONE.webp');"></div>
-        <span class="recomendado">Recomendado</span>
-        <div class="dif-head">
-          <div class="dif-icon icon-check">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#25d366" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
-          </div>
-          <h3>Inspeção com Drone</h3>
-        </div>
-        <ul class="dif-list">
-          <li><span class="mark mark-check">✓</span>Sem exposição a riscos</li>
-          <li><span class="mark mark-check">✓</span>Execução rápida e econômica</li>
-          <li><span class="mark mark-check">✓</span>Acesso total</li>
-          <li><span class="mark mark-check">✓</span>Imagens 4K e relatórios</li>
-          <li><span class="mark mark-check">✓</span>Dados georreferenciados</li>
-        </ul>
-      </div>
+    <p class="honest">Para preservar proprietários e clientes, os locais não são identificados. As imagens foram reduzidas para a web; as entregas saem na resolução original da câmera.</p>
+  </div>
+</section>
+
+<section class="s-maps sky" id="mapas">
+  <div class="wrap">
+    <h2>Do voo ao mapa</h2>
+    <p class="lead">Com as fotos do voo, montamos o ortomosaico, o modelo 3D da edificação com anotações e o mapa de elevação do terreno.</p>
+    <div class="maps">
+      <figure class="clip clip-main"><video muted loop playsinline preload="none" poster="voos/video/modelo-3d-edificacao.webp" aria-label="Mapa de topo de uma edificação se transformando em modelo 3D, que gira e se aproxima da fachada"><source src="voos/video/modelo-3d-edificacao.mp4" type="video/mp4"></video><span class="tag">ortomosaico e 3D</span><figcaption><b>Do ortomosaico ao modelo 3D</b> As fotos de topo formam o mapa da área, que vira um modelo 3D da edificação para ver de qualquer ângulo.</figcaption></figure>
+      <figure class="clip"><video muted loop playsinline preload="none" poster="voos/video/modelo-3d-predio.webp" aria-label="Modelo 3D de um edifício girando, alternando com a anotação de patologias na fachada"><source src="voos/video/modelo-3d-predio.mp4" type="video/mp4"></video><span class="tag">modelo 3D</span><figcaption><b>Modelo 3D e anotações</b> Cada ponto de atenção é marcado e descrito na fachada, para o engenheiro analisar.</figcaption></figure>
+      <figure class="clip clip-tall"><video muted loop playsinline preload="none" poster="voos/video/elevacao-terreno.webp" aria-label="Terreno em perspectiva com medidas, passando para o mapa de elevação em cores"><source src="voos/video/elevacao-terreno.mp4" type="video/mp4"></video><span class="tag">elevação</span><figcaption><b>Terreno e elevação</b> O terreno em 3D com medidas e, nas cores, as diferenças de altura.</figcaption></figure>
+    </div>
+    <p class="honest">Gravações de tela dos nossos processamentos. Locais não identificados.</p>
+  </div>
+</section>
+<section class="s-get sky" id="entregas">
+  <div class="wrap">
+    <h2>O que você recebe a cada voo</h2>
+    <p class="lead">Você escolhe o pacote conforme o uso. Cada arquivo chega com a data do voo.</p>
+    <dl class="ledger">
+      <div><dt>Fotos aéreas</dt><dd>Vistas de topo e oblíquas em alta resolução.<em>Para o relatório mensal da diretoria.</em></dd></div>
+      <div><dt>Vídeo</dt><dd>Sobrevoo editado do canteiro e do entorno.<em>Para atualizar compradores e investidores.</em></dd></div>
+      <div><dt>Time-lapse</dt><dd>A sequência dos voos montada em um único vídeo.<em>Para o lançamento e as redes da construtora.</em></dd></div>
+      <div><dt>Comparativo</dt><dd>A mesma vista em duas ou mais datas, lado a lado.<em>Para mostrar o avanço sem precisar ir à obra.</em></dd></div>
+      <div><dt>Ortomosaico</dt><dd>Mapa do terreno montado a partir das fotos de topo.<em>Para conferir áreas e o andamento da terraplenagem.</em></dd></div>
+      <div><dt>Modelo 3D</dt><dd>Modelo texturizado e nuvem de pontos do terreno ou da edificação.<em>Para visualizar volumes e conversar com o projeto.</em></dd></div>
+    </dl>
+    <div class="also">
+      <div><h3>Mapeamento aéreo</h3><p>Ortomosaico e modelo 3D de terrenos para estudos de implantação e acompanhamento de terraplenagem, também fora de uma rotina de acompanhamento.</p></div>
     </div>
   </div>
 </section>
-<!-- SOBRE -->
-<section id="sobre">
-  <div class="container">
-    <div class="sobre-grid">
-      <div class="reveal">
-        <div class="section-label">Sobre a Aerial Data</div>
-        <h2 class="section-title">Aerial Data BR</h2>
-        <p style="color:var(--gray);font-size:16px;">Somos uma empresa especializada em soluções aéreas para o setor da construção civil, sediada na Barra da Tijuca. Atendemos construtoras, condomínios e escritórios de engenharia em toda a região metropolitana do Rio de Janeiro com tecnologia de ponta e equipe certificada.</p>
+
+<section class="s-facade" id="fachadas">
+  <div class="wrap facade">
+    <figure class="facade-photo rot"><img class="on" src="voos/f02-fachada-1507b.webp" alt="Fachada de edifício vista do drone" width="1600" height="900" loading="lazy" data-tag="15 jul 2026 · fachada"><img data-src="voos/v10-coberturas-2706.webp" alt="Telhados vistos de cima pelo drone" loading="lazy" data-tag="27 jun 2026 · telhados"><img data-src="voos/f03-fachada-1507c.webp" alt="Fachada de edifício com varandas vista do drone" loading="lazy" data-tag="15 jul 2026 · fachada"><img data-src="voos/f05-cobertura-1507.webp" alt="Cobertura de edifício vista do drone" loading="lazy" data-tag="15 jul 2026 · cobertura"><span class="tag">15 jul 2026 · fachada</span></figure>
+    <div>
+      <h2>Vistoria de fachadas e telhados</h2>
+      <p class="lead">Para síndicos, administradoras e engenheiros. A gente faz as imagens das fachadas e do telhado; o engenheiro faz a análise.</p>
+      <div class="split">
+        <div><h3>A Aerial Data faz</h3><ul><li>O voo em todas as faces do prédio e sobre o telhado, sem andaime nem rapel</li><li>Fotos em alta resolução organizadas por face, por pavimento e do telhado</li><li>Aproximações dos pontos que o engenheiro pedir</li></ul></div>
+        <div><h3>O engenheiro do condomínio faz</h3><ul><li>A análise das fissuras, infiltrações, destacamentos e do telhado</li><li>O laudo técnico, com ART</li><li>A recomendação de reparo</li></ul></div>
       </div>
-      <div class="sobre-visual reveal">
-        <div class="shield-badge">
-          <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#25d366" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-          <div class="big">100% REGULARIZADA</div>
-          <div class="sub">Conformidade total com DECEA, SARPAS e legislação vigente</div>
-        </div>
-      </div>
+      <a class="btn btn-ghost" href="#contato">Pedir orçamento de vistoria</a>
     </div>
   </div>
 </section>
-<!-- COBERTURA -->
-<section id="cobertura">
-  <div class="container">
-    <div class="reveal" style="text-align:center;">
-      <div class="section-label">Área de Atuação</div>
-      <h2 class="section-title">Atendimento em todo Rio</h2>
-      <p class="section-sub" style="margin:0 auto;">Atendemos construtoras, condomínios e escritórios de engenharia.</p>
-    </div>
-    <div class="cob-grid">
-      <div class="map-visual reveal">
-        <div class="card-img" style="background-image:url('Mapa_RJ_Estado.webp');"></div>
-        <div class="map-grid"></div>
-        <div class="map-dot green pulse" style="top:70%;left:25%;"></div>
-        <div class="map-dot green pulse" style="top:55%;left:20%;"></div>
-        <div class="map-dot green pulse" style="top:35%;left:90%;"></div>
-        <div class="map-dot green pulse" style="top:15%;left:70%;"></div>
-        <div class="map-dot green pulse" style="top:35%;left:70%;"></div>
-        <div class="map-dot green pulse" style="top:40%;left:75%;"></div>
-        <div class="map-dot green pulse" style="top:20%;left:75%;"></div>
-        <div class="map-dot green pulse" style="top:30%;left:50%;"></div>
-        <div class="map-dot green pulse" style="top:10%;left:85%;"></div>
-        <div class="map-dot green pulse" style="top:50%;left:50%;"></div>
-        <div class="map-dot green pulse" style="top:40%;left:65%;"></div>
-        <div class="map-dot green pulse" style="top:35%;left:45%;"></div>
-      </div>
-      <div class="cob-text reveal">
-        <h3>Região Metropolitana do Rio de Janeiro</h3>
-        <p>Atuamos em toda a região metropolitana do Rio de Janeiro e áreas centrais. Nossa base na Barra da Tijuca permite atendimento ágil.</p>
-        <a href="https://wa.me/5521996317970" target="_blank" rel="noopener" class="btn btn-wa" style="margin-top:12px;">Solicitar atendimento</a>
-      </div>
+
+<section class="s-cred" id="credenciais">
+  <div class="wrap">
+    <h2>Registros oficiais da operação</h2>
+    <p class="lead" style="color:rgba(255,255,255,.9)">O cadastro do drone e o CNPJ podem ser conferidos nas consultas públicas.</p>
+    <div class="creds">
+      <div><img class="cred-logo" src="assets/logos/anac.png" alt="ANAC" height="36"><strong>Cadastro na ANAC <span class="nw">SISANT PP-481496505</span></strong><p>Drone cadastrado para uso não recreativo, válido até 22/06/2028. <a href="https://santosdumont.anac.gov.br/menu/api/r/sisant/consulta-publica-de-drone" target="_blank" rel="noopener">Consulta pública da ANAC</a></p></div>
+      <div><img class="cred-logo" src="assets/logos/allseg.png" alt="Allseg Seguradora" height="36"><strong>Seguro RETA · Allseg</strong><p>Responsabilidade civil obrigatória para drones, vigente até 19/06/2027 em todo o território nacional.</p></div>
+      <div><svg class="cred-ic" viewBox="0 0 36 36" aria-hidden="true"><defs><mask id="m-plane"><rect width="36" height="36" fill="#fff"/><path fill="#000" transform="translate(18 18) matrix(.866 .5 -.866 .5 0 0) scale(.9) translate(-16 -15.5)" d="M16 3c1.4 0 2.2 1.3 2.2 3v6.3l9.3 5.3v3.1l-9.3-2.7v5.6l3 2.3V28L16 26.6 10.8 28v-2.1l3-2.3V18l-9.3 2.7v-3.1l9.3-5.3V6c0-1.7.8-3 2.2-3z"/></mask></defs><circle cx="18" cy="18" r="17.5" fill="currentColor" mask="url(#m-plane)"/></svg><strong>Piloto aprovado na ANAC</strong><p>Avaliação Teórica de Piloto de Drone do Centro de Treinamento da ANAC, aprovada em agosto de 2026.</p></div>
+      <div><svg class="cred-ic" viewBox="0 0 36 36" aria-hidden="true"><defs><mask id="m-bldg"><rect width="36" height="36" fill="#fff"/><g transform="translate(18 18) scale(1.18) translate(-18 -17.5)"><path fill="#000" d="M18,7L25,10.5L18,14L11,10.5Z"/><path fill="#2e2e2e" d="M11,10.5L18,14L18,28L11,24.5Z"/><path fill="#7a7a7a" d="M18,14L25,10.5L25,24.5L18,28Z"/><path fill="#fff" d="M12,13L13.3,13.65L13.3,15.15L12,14.5ZM14.2,14.1L15.5,14.75L15.5,16.25L14.2,15.6ZM16.4,15.2L17.7,15.85L17.7,17.35L16.4,16.7ZM19,15.5L20.3,14.85L20.3,16.35L19,17ZM21.2,14.4L22.5,13.75L22.5,15.25L21.2,15.9ZM23.4,13.3L24.7,12.65L24.7,14.15L23.4,14.8ZM12,15.4L13.3,16.05L13.3,17.55L12,16.9ZM14.2,16.5L15.5,17.15L15.5,18.65L14.2,18ZM16.4,17.6L17.7,18.25L17.7,19.75L16.4,19.1ZM19,17.9L20.3,17.25L20.3,18.75L19,19.4ZM21.2,16.8L22.5,16.15L22.5,17.65L21.2,18.3ZM23.4,15.7L24.7,15.05L24.7,16.55L23.4,17.2ZM12,17.8L13.3,18.45L13.3,19.95L12,19.3ZM14.2,18.9L15.5,19.55L15.5,21.05L14.2,20.4ZM16.4,20L17.7,20.65L17.7,22.15L16.4,21.5ZM19,20.3L20.3,19.65L20.3,21.15L19,21.8ZM21.2,19.2L22.5,18.55L22.5,20.05L21.2,20.7ZM23.4,18.1L24.7,17.45L24.7,18.95L23.4,19.6ZM12,20.2L13.3,20.85L13.3,22.35L12,21.7ZM14.2,21.3L15.5,21.95L15.5,23.45L14.2,22.8ZM16.4,22.4L17.7,23.05L17.7,24.55L16.4,23.9ZM19,22.7L20.3,22.05L20.3,23.55L19,24.2ZM21.2,21.6L22.5,20.95L22.5,22.45L21.2,23.1ZM23.4,20.5L24.7,19.85L24.7,21.35L23.4,22ZM12,22.6L13.3,23.25L13.3,24.75L12,24.1ZM14.2,23.7L15.5,24.35L15.5,25.85L14.2,25.2ZM16.4,24.8L17.7,25.45L17.7,26.95L16.4,26.3ZM19,25.1L20.3,24.45L20.3,25.95L19,26.6ZM21.2,24L22.5,23.35L22.5,24.85L21.2,25.5ZM23.4,22.9L24.7,22.25L24.7,23.75L23.4,24.4Z"/></g></mask></defs><circle cx="18" cy="18" r="17.5" fill="currentColor" mask="url(#m-bldg)"/></svg><strong>CNPJ <span class="nw">67.804.124/0001-09</span></strong><p>Base no Recreio dos Bandeirantes, Rio de Janeiro. <a href="https://solucoes.receita.fazenda.gov.br/servicos/cnpjreva/cnpjreva_solicitacao.asp" target="_blank" rel="noopener">Consulta na Receita Federal</a></p></div>
     </div>
   </div>
 </section>
-<!-- FORM SECTION -->
-<section class="form-section" id="formulario">
-  <div class="container">
-    <div class="reveal" style="text-align:center;">
-      <div class="section-label">Solicite um Orçamento</div>
-      <h2 class="section-title">Solicite seu orçamento gratuito</h2>
-      <p class="section-sub" style="margin:0 auto;">Preencha o formulário abaixo e nossa equipe entra em contato em até 24h.</p>
-    </div>
-    <div class="form-grid">
-      <div class="form-info reveal">
-        <h3>Por que solicitar um orçamento?</h3>
-        <p>Você receberá uma proposta personalizada para o seu projeto, com detalhamento de serviços, prazos e valores. Sem compromisso.</p>
-        <p style="margin-bottom:12px;"><strong>Prefere falar agora?</strong></p>
-        <a href="https://wa.me/5521996317970" target="_blank" rel="noopener" class="btn btn-wa">Fale conosco agora</a>
-      </div>
-      <div class="form-card reveal">
-        <form id="leadForm" action="https://formspree.io/f/maqrydlo" method="POST">
-          <label for="formNome">Nome completo *</label>
-          <input type="text" id="formNome" name="nome" required placeholder="Seu nome">
-          <label for="formEmpresa">Empresa</label>
-          <input type="text" id="formEmpresa" name="empresa" placeholder="Sua empresa">
-          <label for="formEmail">E-mail *</label>
-          <input type="email" id="formEmail" name="email" required placeholder="seu@email.com">
-          <label for="formTel">Telefone / WhatsApp *</label>
-          <input type="tel" id="formTel" name="telefone" required placeholder="(21) 99999-9999">
-          <label for="formServico">Serviço de interesse</label>
-          <select id="formServico" name="servico">
-            <option value="">Selecione um serviço</option>
-            <option value="Inspeção Predial">Inspeção Predial</option>
-            <option value="Mapeamento Aéreo">Mapeamento Aéreo</option>
-            <option value="Monitoramento de Obra">Monitoramento de Obra</option>
-            <option value="Outro">Outro</option>
-          </select>
-          <label for="formMsg">Mensagem</label>
-          <textarea id="formMsg" name="mensagem" placeholder="Descreva seu projeto..."></textarea>
-          <button type="submit" class="btn btn-wa" id="formBtn">Solicitar Orçamento</button>
-        </form>
-        <div class="form-success" id="formSuccess">
-          <h4>Orçamento solicitado!</h4>
-          <p>Recebemos sua solicitação. Nossa equipe entrará em contato em até 24h.</p>
-        </div>
-      </div>
+
+<section class="s-day" id="perguntas">
+  <div class="wrap">
+    <h2>Perguntas de quem toca obra</h2>
+    <div class="faq">
+      <details><summary>Com que frequência vocês voam?</summary><p>Semanal, quinzenal ou mensal. A frequência acompanha o cronograma da obra e pode mudar entre etapas.</p></details>
+      <details><summary>Vocês emitem laudo técnico?</summary><p>Não. Entregamos o registro aéreo: fotos, vídeos, ortomosaico e modelo 3D. Laudos são emitidos por um engenheiro, que pode usar nossas imagens como base.</p></details>
+      <details><summary>Precisa de autorização para voar?</summary><p>O drone é cadastrado na ANAC para uso profissional, e cada voo segue as regras da ANAC e do DECEA para o local. Avisamos antes se o ponto exigir alguma solicitação extra.</p></details>
+      <details><summary>Em que formato recebo os arquivos?</summary><p>Fotos em JPG, vídeos em MP4 e, quando contratados, ortomosaico e modelo 3D com nuvem de pontos. Tudo organizado por data do voo.</p></details>
+      <details><summary>Quanto custa?</summary><p>Depende da área, da frequência e das entregas escolhidas. Mande os dados da obra e respondemos com uma proposta, sem compromisso.</p></details>
     </div>
   </div>
 </section>
-<!-- CTA SECTION -->
-<section class="cta-section">
-  <div class="container reveal">
-    <h2>Pronto para elevar seu projeto?</h2>
-    <p>Fale com a Aerial Data BR e descubra como a inspeção com drone pode trazer mais segurança e economia para sua obra.</p>
-    <a href="https://wa.me/5521996317970" target="_blank" rel="noopener" class="btn btn-white">Solicitar orçamento</a>
+
+<section class="s-day" id="contato" style="padding-top:24px">
+  <div class="wrap contact">
+    <div>
+      <h2>Vamos marcar o primeiro voo?</h2>
+      <p class="lead">O jeito mais rápido é pelo WhatsApp. Se preferir, mande os dados pelo formulário: o retorno é rápido, pelo canal que você indicar.</p>
+      <a class="btn btn-wa" href="https://wa.me/5521996317970" target="_blank" rel="noopener"><svg width="22" height="22"><use href="#i-wa"/></svg>Chamar no WhatsApp</a>
+      <ul class="direct">
+        <li><a href="tel:+5521996317970"><span>Telefone</span><span>(21) 99631-7970</span></a></li>
+        <li><a href="mailto:aerialdatabr@gmail.com"><span>E-mail</span><span>aerialdatabr@gmail.com</span></a></li>
+        <li><a href="https://www.instagram.com/aerialdatabr/" target="_blank" rel="noopener"><span>Instagram</span><span>@aerialdatabr</span></a></li>
+      </ul>
+    </div>
+    <form id="leadForm" action="https://formspree.io/f/maqrydlo" method="POST" novalidate>
+      <h3>Enviar pedido de orçamento</h3>
+      <p>Campos com * são obrigatórios.</p>
+      <div class="row2">
+        <div class="field"><label for="fNome">Nome *</label><input id="fNome" name="nome" required autocomplete="name"></div>
+        <div class="field"><label for="fEmpresa">Construtora</label><input id="fEmpresa" name="empresa" autocomplete="organization"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="fEmail">E-mail *</label><input id="fEmail" name="email" type="email" required autocomplete="email" placeholder="voce@construtora.com.br"></div>
+        <div class="field"><label for="fTel">WhatsApp *</label><input id="fTel" name="telefone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="(21) 99999-9999"></div>
+      </div>
+      <div class="field"><label for="fServico">O que você precisa</label>
+        <select id="fServico" name="servico">
+          <option value="Acompanhamento de obra">Acompanhamento de obra</option>
+          <option value="Mapeamento aéreo">Mapeamento aéreo</option>
+          <option value="Vistoria de fachada e telhado">Vistoria de fachada e telhado (imagens para o engenheiro)</option>
+          <option value="Outro">Outro</option>
+        </select></div>
+      <div class="field"><label for="fMsg">Sobre a obra</label><textarea id="fMsg" name="mensagem" placeholder="Bairro, tamanho do terreno, etapa atual e frequência desejada"></textarea></div>
+      <button type="submit" class="btn btn-ink" id="fBtn">Enviar pedido de orçamento</button>
+      <div class="msg" id="fMsgBox" role="status" aria-live="polite"></div>
+    </form>
   </div>
 </section>
-<!-- CONTACT -->
-<section id="contato">
-  <div class="container">
-    <div class="reveal" style="text-align:center;">
-      <div class="section-label">Contato</div>
-      <h2 class="section-title">Fale com a Aerial Data BR</h2>
-    </div>
-    <div class="contact-grid">
-      <div class="contact-card reveal">
-        <div class="contact-icon">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2d5a8e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-        </div>
-        <h4>Telefone</h4>
-        <p>(21) 99631-7970</p>
-      </div>
-      <div class="contact-card reveal">
-        <div class="contact-icon">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        </div>
-        <h4>WhatsApp</h4>
-        <p><a href="https://wa.me/5521996317970" target="_blank" rel="noopener">(21) 99631-7970</a></p>
-      </div>
-      <div class="contact-card reveal">
-        <div class="contact-icon">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2d5a8e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        </div>
-        <h4>E-mail</h4>
-        <p><a href="mailto:aerialdatabr@gmail.com">aerialdatabr@gmail.com</a></p>
-      </div>
-    </div>
-  </div>
-</section>
-<!-- FOOTER -->
+</main>
+
 <footer>
-  <div class="container">
-    <div class="footer-grid">
-      <div class="footer-col">
-        <img src="AERIAL DATA BR header branco.png" alt="Aerial Data BR" style="height:42px; width:auto;margin-bottom:20px;">
-        <p>Inspeção predial e mapeamento aéreo com drone. Tecnologia, segurança e precisão.</p>
-        <div class="social-row">
-          <a href="https://www.instagram.com/aerialdatabr/" target="_blank" rel="noopener" aria-label="Instagram">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          </a>
-          <a href="https://wa.me/5521996317970" target="_blank" rel="noopener" aria-label="WhatsApp">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-          </a>
-        </div>
-      </div>
-      <div class="footer-col">
-        <h4>Navegação</h4>
-        <ul>
-          <li><a href="#servicos">Serviços</a></li>
-          <li><a href="#diferenciais">Diferenciais</a></li>
-          <li><a href="#sobre">Sobre</a></li>
-          <li><a href="#cobertura">Cobertura</a></li>
-          <li><a href="#contato">Contato</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Contato</h4>
-        <ul>
-          <li><a href="tel:+5521996317970">(21) 99631-7970</a></li>
-          <li><a href="mailto:aerialdatabr@gmail.com">aerialdatabr@gmail.com</a></li>
-          <li><a href="https://www.instagram.com/aerialdatabr/" target="_blank" rel="noopener">@aerialdatabr</a></li>
-        </ul>
-      </div>
+  <div class="wrap">
+    <div class="foot">
+      <div><img src="AERIAL DATA BR header branco.png" alt="Aerial Data BR" width="142" height="38"><p>Acompanhamento de obras e mapeamento aéreo com drone.</p></div>
+      <nav aria-label="Rodapé">
+        <a href="#como-funciona">Como funciona</a><a href="#diario">O diário</a><a href="#entregas">Entregas</a><a href="#fachadas">Fachadas</a><a href="#credenciais">Credenciais</a><a href="#perguntas">Perguntas</a><a href="#contato">Contato</a>
+      </nav>
     </div>
-    <div class="footer-bottom">
-      <span>© 2026 Aerial Data BR. Todos os direitos reservados.</span>
-      <a href="#hero">Voltar ao topo ↑</a>
-    </div>
+    <p class="legal">© 2026 Aerial Data BR · CNPJ 67.804.124/0001-09 · Recreio dos Bandeirantes, Rio de Janeiro</p>
   </div>
 </footer>
-<!-- FLOATING WHATSAPP -->
-<a href="https://wa.me/5521996317970" target="_blank" rel="noopener" class="float-wa" aria-label="WhatsApp">
-  <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-</a>
+
+<a class="float-wa" id="floatWa" href="https://wa.me/5521996317970" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp"><svg width="28" height="28" style="color:#fff"><use href="#i-wa"/></svg></a>
+
 <script>
-  // Header scroll
-  const header = document.getElementById('header');
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 60) header.classList.add('scrolled');
-    else header.classList.remove('scrolled');
-  });
-  // Mobile menu
-  const hamburger = document.getElementById('hamburger');
-  const mobileMenu = document.getElementById('mobileMenu');
-  const overlay = document.getElementById('overlay');
-  function toggleMenu() {
-    mobileMenu.classList.toggle('open');
-    overlay.classList.toggle('show');
+(function(){
+  var header=document.getElementById('header');
+  function onScroll(){header.classList.toggle('scrolled',window.scrollY>40);}
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  // mobile drawer
+  var btn=document.getElementById('menuBtn'),drawer=document.getElementById('drawer');
+  function setMenu(open){drawer.classList.toggle('open',open);btn.setAttribute('aria-expanded',open);btn.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');btn.querySelector('use').setAttribute('href',open?'#i-close':'#i-menu');}
+  btn.addEventListener('click',function(){setMenu(!drawer.classList.contains('open'));});
+  drawer.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setMenu(false);});});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&drawer.classList.contains('open')){setMenu(false);btn.focus();}});
+
+  // quilt unfolds as the hero scrolls away (night to morning)
+  var quilt=document.getElementById('quilt');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce){
+    var ticking=false;
+    var hero=document.getElementById('inicio');
+    function unfold(){var p=Math.min(1,Math.max(0,window.scrollY/(hero.offsetHeight*0.75)));quilt.style.setProperty('--unfold',p.toFixed(3));ticking=false;}
+    window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(unfold);}},{passive:true});
+    unfold();
   }
-  hamburger.addEventListener('click', toggleMenu);
-  overlay.addEventListener('click', toggleMenu);
-  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', toggleMenu));
-  // Reveal on scroll
-  const revealEls = document.querySelectorAll('.reveal');
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
+
+  // map clips play only while on screen; reduced motion shows the poster with controls
+  var clips=document.querySelectorAll('.clip video');
+  if(reduce){clips.forEach(function(v){v.controls=true;});}
+  else{var vio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.play().catch(function(){});}else{e.target.pause();}});},{threshold:.35});clips.forEach(function(v){vio.observe(v);});}
+
+  // rotating patches: hero quilt and facade photo cycle through real flights, staggered; hidden images load just in time
+  if(!reduce){
+    document.querySelectorAll('.rot').forEach(function(box,n){
+      var imgs=box.querySelectorAll('img'); if(imgs.length<2)return; var tag=box.querySelector('.tag'); var i=0;
+      function load(k){ var im=imgs[k%imgs.length]; if(im.dataset.src&&!im.getAttribute('src')){ im.src=im.dataset.src; } }
+      setTimeout(function(){ load(1); setInterval(function(){
+        if(document.hidden)return;
+        imgs[i].classList.remove('on'); i=(i+1)%imgs.length; load(i); imgs[i].classList.add('on'); load(i+1);
+        if(tag){ var t=imgs[i].getAttribute('data-tag'); tag.style.opacity=t?1:0; if(t)tag.textContent=t; }
+      },5200); }, 1300*n);
     });
-  }, { threshold: 0.12 });
-  revealEls.forEach(el => observer.observe(el));
-  // Form submit - Lead Facebook Pixel + Formspree
-  document.getElementById('leadForm').addEventListener('submit', function(e) {
+  }
+
+  // diary: one flight held at a time
+  var lensImg=document.getElementById('lensImg'),lensTitle=document.getElementById('lensTitle'),lensMeta=document.getElementById('lensMeta');
+  var buttons=document.querySelectorAll('#flights button');
+  buttons.forEach(function(b){b.addEventListener('click',function(){
+    buttons.forEach(function(o){o.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true');
+    lensImg.src=b.querySelector('img').src;lensImg.alt=b.dataset.alt;lensTitle.textContent=b.dataset.title;lensMeta.textContent=b.dataset.meta;
+  });});
+
+  // floating WhatsApp hides while the contact section is on screen
+  var floatWa=document.getElementById('floatWa');
+  new IntersectionObserver(function(es){es.forEach(function(e){floatWa.classList.toggle('hide',e.isIntersecting);});},{threshold:.15}).observe(document.getElementById('contato'));
+
+  // form
+  var form=document.getElementById('leadForm'),fBtn=document.getElementById('fBtn'),box=document.getElementById('fMsgBox');
+  function show(kind,html){box.className='msg show '+kind;box.innerHTML=html;}
+  form.addEventListener('submit',function(e){
     e.preventDefault();
-    // Dispara o evento Lead do Facebook Pixel
-    fbq('track', 'Lead');
-    // Envia os dados para o Formspree
-    var form = e.target;
-    var data = new FormData(form);
-    fetch(form.action, {
-      method: form.method,
-      body: data,
-      headers: { 'Accept': 'application/json' }
-    }).then(function(response) {
-      if (response.ok) {
-        document.getElementById('formBtn').style.display = 'none';
-        document.getElementById('formSuccess').classList.add('show');
-        form.reset();
-      } else {
-        alert('Erro ao enviar. Tente novamente.');
-      }
-    }).catch(function() {
-      alert('Erro de conexão. Verifique sua internet.');
-    });
+    var missing=[].filter.call(form.querySelectorAll('[required]'),function(i){return !i.value.trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value));});
+    if(missing.length){show('err','Confira '+missing.map(function(i){return form.querySelector('label[for="'+i.id+'"]').textContent.replace(' *','');}).join(', ')+' e tente de novo.');missing[0].focus();return;}
+    fBtn.disabled=true;fBtn.textContent='Enviando…';box.className='msg';
+    fetch(form.action,{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}})
+      .then(function(r){
+        if(!r.ok)throw new Error('http');
+        if(window.fbq)fbq('track','Lead');
+        form.reset();show('ok','<strong>Pedido enviado.</strong> Em breve entramos em contato pelo WhatsApp ou e-mail que você informou.');
+        fBtn.textContent='Pedido enviado';
+      })
+      .catch(function(){
+        fBtn.disabled=false;fBtn.textContent='Enviar pedido de orçamento';
+        show('err','Não conseguimos enviar agora. Seus dados continuam no formulário: tente de novo ou <a href="https://wa.me/5521996317970" target="_blank" rel="noopener">chame no WhatsApp</a>.');
+      });
   });
+})();
 </script>
 </body>
 </html>
