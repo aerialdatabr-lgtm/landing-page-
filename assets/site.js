@@ -63,11 +63,24 @@
 
   /* ---------- hero quilt unfold ---------- */
   var quilt=document.getElementById('quilt'), hero=document.getElementById('inicio');
-  if(quilt&&hero&&!reduce){
-    var ticking=false;
-    var unfold=function(){var p=Math.min(1,Math.max(0,window.scrollY/(hero.offsetHeight*0.75)));quilt.style.setProperty('--unfold',p.toFixed(3));ticking=false;};
-    window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(unfold);}},{passive:true});
-    unfold();
+  if(quilt&&hero){
+    /* scroll unfolds the map; while idle the patches breathe and the whole quilt orbits slowly */
+    var sp=0, live=true, t0=performance.now();
+    var readScroll=function(){sp=Math.min(1,Math.max(0,window.scrollY/(hero.offsetHeight*0.75)));};
+    window.addEventListener('scroll',readScroll,{passive:true}); readScroll();
+    new IntersectionObserver(function(es){live=es[0].isIntersecting;},{threshold:0}).observe(quilt);
+    var TAU=Math.PI*2;
+    var frame=function(t){
+      if(live&&!document.hidden){
+        var s=(t-t0)/1000, idle=1-sp;
+        var breathe=(.07+.07*Math.sin(s*TAU/8.5))*idle;
+        quilt.style.setProperty('--unfold',Math.min(1,sp+breathe).toFixed(4));
+        quilt.style.setProperty('--oy',(7*Math.sin(s*TAU/28)*idle).toFixed(3)+'deg');
+        quilt.style.setProperty('--ox',(3.5*Math.cos(s*TAU/28)*idle).toFixed(3)+'deg');
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
   }
 
   /* ---------- muted clips play while on screen (controls shown with reduced motion) ---------- */
@@ -82,11 +95,15 @@
   document.querySelectorAll('.rot').forEach(function(box,n){
     var imgs=box.querySelectorAll('img'); if(imgs.length<2)return; var tag=box.querySelector('.tag'); var i=0;
     var load=function(k){var im=imgs[k%imgs.length]; if(im.dataset.src&&!im.getAttribute('src'))im.src=im.dataset.src;};
-    setTimeout(function(){ load(1); setInterval(function(){
-      if(document.hidden)return;
-      imgs[i].classList.remove('on'); i=(i+1)%imgs.length; load(i); imgs[i].classList.add('on'); load(i+1);
-      if(tag){var t=imgs[i].getAttribute('data-tag'); tag.style.opacity=t?1:0; if(t)tag.textContent=t;}
-    },reduce?7000:5200); },1300*n);
+    /* irregular rhythm: each patch waits 2.8–5.6 s, so the swaps never line up */
+    var next=function(){ setTimeout(function(){
+      if(!document.hidden){
+        imgs[i].classList.remove('on'); i=(i+1)%imgs.length; load(i); imgs[i].classList.add('on'); load(i+1);
+        if(tag){var t=imgs[i].getAttribute('data-tag'); tag.style.opacity=t?1:0; if(t)tag.textContent=t;}
+      }
+      next();
+    },2800+Math.random()*2800); };
+    setTimeout(function(){ load(1); next(); },600+700*n);
   });
 
   /* ---------- flight diary: one flight held at a time ---------- */
@@ -94,11 +111,19 @@
   if(lensImg){
     var lensTitle=document.getElementById('lensTitle'),lensMeta=document.getElementById('lensMeta');
     var buttons=document.querySelectorAll('#flights button');
-    buttons.forEach(function(b){b.addEventListener('click',function(){
+    var showFlight=function(b){
       buttons.forEach(function(o){o.setAttribute('aria-pressed','false');});
       b.setAttribute('aria-pressed','true');
-      lensImg.src=b.querySelector('img').src;lensImg.alt=b.dataset.alt;lensTitle.textContent=b.dataset.title;lensMeta.textContent=b.dataset.meta;
-    });});
+      var src=b.querySelector('img').src, pre=new Image();
+      lensImg.classList.add('swap');
+      pre.onload=pre.onerror=function(){ setTimeout(function(){ lensImg.src=src;lensImg.alt=b.dataset.alt;lensTitle.textContent=b.dataset.title;lensMeta.textContent=b.dataset.meta; lensImg.classList.remove('swap'); },220); };
+      pre.src=src;
+    };
+    /* carousel: walks the flights in date order, so the site reads as an obra advancing; a click takes over */
+    var auto=true, seen=false, k=[].findIndex.call(buttons,function(b){return b.getAttribute('aria-pressed')==='true';});
+    buttons.forEach(function(b){b.addEventListener('click',function(){auto=false;showFlight(b);});});
+    new IntersectionObserver(function(es){seen=es[0].isIntersecting;},{threshold:.3}).observe(lensImg);
+    setInterval(function(){ if(!auto||!seen||document.hidden)return; k=(k+1)%buttons.length; showFlight(buttons[k]); },3800);
   }
 
   /* ---------- floating WhatsApp hides while the contact section is on screen ---------- */
